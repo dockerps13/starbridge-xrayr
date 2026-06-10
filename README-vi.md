@@ -2,13 +2,13 @@
 
 [![](https://img.shields.io/badge/TgChat-@XrayR讨论-blue.svg)](https://t.me/XrayR_project)
 [![](https://img.shields.io/badge/Channel-@XrayR通知-blue.svg)](https://t.me/XrayR_channel)
-![](https://img.shields.io/github/stars/XrayR-project/XrayR)
-![](https://img.shields.io/github/forks/XrayR-project/XrayR)
-![](https://github.com/XrayR-project/XrayR/actions/workflows/release.yml/badge.svg)
-![](https://github.com/XrayR-project/XrayR/actions/workflows/docker.yml/badge.svg)
-[![Github All Releases](https://img.shields.io/github/downloads/XrayR-project/XrayR/total.svg)]()
+![](https://img.shields.io/github/stars/dockerps13/starbridge-xrayr)
+![](https://img.shields.io/github/forks/dockerps13/starbridge-xrayr)
+![](https://github.com/dockerps13/starbridge-xrayr/actions/workflows/release.yml/badge.svg)
+![](https://github.com/dockerps13/starbridge-xrayr/actions/workflows/docker.yml/badge.svg)
+[![Github All Releases](https://img.shields.io/github/downloads/dockerps13/starbridge-xrayr/total.svg)]()
 
-[Iranian(farsi) README](https://github.com/XrayR-project/XrayR/blob/master/README_Fa.md), [Vietnamese(vi) README](https://github.com/XrayR-project/XrayR/blob/master/README-vi.md), [English(en) README](https://github.com/XrayR-project/XrayR/blob/master/README-en.md)
+[Iranian(farsi) README](https://github.com/dockerps13/starbridge-xrayr/blob/main/README_Fa.md), [Vietnamese(vi) README](https://github.com/dockerps13/starbridge-xrayr/blob/main/README-vi.md), [English(en) README](https://github.com/dockerps13/starbridge-xrayr/blob/main/README-en.md)
 
 A Xray backend framework that can easily support many panels.
 
@@ -67,7 +67,7 @@ Dự án này chỉ là học tập và phát triển và bảo trì cá nhân c
 ### Một cài đặt chính
 
 ```
-wget -N https://raw.githubusercontent.com/XrayR-project/XrayR-release/master/install.sh && bash install.sh
+bash <(curl -Ls https://raw.githubusercontent.com/dockerps13/starbridge-xrayr-script/master/install.sh)
 ```
 
 ### Sử dụng phần mềm triển khai Docker
@@ -91,7 +91,7 @@ wget -N https://raw.githubusercontent.com/XrayR-project/XrayR-release/master/ins
 
 ## Licence
 
-[Mozilla Public License Version 2.0](https://github.com/XrayR-project/XrayR/blob/master/LICENSE)
+[Mozilla Public License Version 2.0](https://github.com/dockerps13/starbridge-xrayr/blob/main/LICENSE)
 
 ## Telgram
 
@@ -101,4 +101,4 @@ wget -N https://raw.githubusercontent.com/XrayR-project/XrayR-release/master/ins
 
 ## Stargazers over time
 
-[![Stargazers over time](https://starchart.cc/XrayR-project/XrayR.svg)](https://starchart.cc/XrayR-project/XrayR)
+[![Stargazers over time](https://starchart.cc/dockerps13/starbridge-xrayr.svg)](https://starchart.cc/dockerps13/starbridge-xrayr)
