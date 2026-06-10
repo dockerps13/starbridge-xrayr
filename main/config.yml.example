@@ -1,0 +1,156 @@
+Log:
+  Level: warning # 日志等级，可选：none、error、warning、info、debug
+  AccessPath: # /etc/XrayR/access.log # 访问日志路径，留空则不单独写入访问日志文件
+  ErrorPath: # /etc/XrayR/error.log # 错误日志路径，留空则不单独写入错误日志文件
+DnsConfigPath: # /etc/XrayR/dns.json # 自定义 DNS 配置文件路径，留空则使用默认 DNS 配置
+RouteConfigPath: # /etc/XrayR/route.json # 自定义路由配置文件路径，留空则使用默认路由配置
+InboundConfigPath: # /etc/XrayR/custom_inbound.json # 自定义入站配置文件路径，通常保持默认即可
+OutboundConfigPath: # /etc/XrayR/custom_outbound.json # 自定义出站配置文件路径，通常保持默认即可
+ConnectionConfig:
+  Handshake: 4 # 握手超时时间，单位：秒
+  ConnIdle: 30 # 空闲连接超时时间，单位：秒
+  UplinkOnly: 2 # 下行关闭后，仅保留上行的时间，单位：秒
+  DownlinkOnly: 4 # 上行关闭后，仅保留下行的时间，单位：秒
+  BufferSize: 64 # 每个连接的内部缓存大小，单位：KB
+Nodes:
+  -
+    PanelType: "SSpanel" # 面板类型，可选：SSpanel、V2board、NewV2board、PMpanel、Proxypanel、V2RaySocks
+    ApiConfig:
+      ApiHost: "https://YOUR_PANEL_DOMAIN" # 面板地址，填写面板后端通信地址
+      ApiKey: "YOUR_API_KEY" # 面板通信密钥，需要和面板中的节点密钥保持一致
+      NodeID: 41 # 面板里的节点 ID
+      NodeType: V2ray # 节点协议类型，可选：V2ray、Vmess、Vless、Shadowsocks、Trojan、Shadowsocks-Plugin
+      Timeout: 30 # 请求面板接口的超时时间，单位：秒
+      EnableVless: false # 当 NodeType 为 V2ray 时，是否按 VLESS 节点运行
+      VlessFlow: xtls-rprx-vision # VLESS flow，VLESS + Reality + Vision 节点通常使用 xtls-rprx-vision
+      EnableXTLS: false # XTLS 开关；xray-core 1.8.x 后建议优先使用 REALITY 或 TLS
+      SpeedLimit: 0 # 本地限速，单位：Mbps；0 表示不限制，本地设置会覆盖面板下发值
+      DeviceLimit: 0 # 本地设备/IP 数限制；0 表示不限制，本地设置会覆盖面板下发值
+      RuleListPath: # /etc/XrayR/rulelist # 本地审计规则文件路径，留空则不加载本地规则
+    ControllerConfig:
+      ListenIP: 0.0.0.0 # 入站监听 IP；0.0.0.0 表示监听本机所有网卡
+      SendIP: 0.0.0.0 # 出站发送 IP；多 IP 服务器可指定出口 IP，0.0.0.0 表示系统自动选择
+      UpdatePeriodic: 60 # 同步面板节点和用户信息的周期，单位：秒
+      TrafficReportConfig:
+        Enable: true # 是否启用流量上报；开启后会批量累计再上报，避免高频请求影响速度
+        ActiveReportInterval: 300 # 流量上报周期，单位：秒；速度优先建议 300 秒或更长
+        ActiveTimeout: 600 # 用户连续多少秒没有新增流量后退出活跃状态
+        MinReportBytes: 16777216 # 最小上报字节数；默认 16MB，避免小流量频繁上报
+      RealityTrafficStats: true # 是否启用 Reality 用户流量统计；默认 true 保持统计完整，速度优先可设为 false
+      EnableDNS: false # 是否启用自定义 DNS 配置；启用前请先配置好 dns.json
+      DNSType: AsIs # DNS 解析策略，可选：AsIs、UseIP、UseIPv4、UseIPv6
+      EnableProxyProtocol: false # 是否启用 PROXY protocol，仅 WebSocket 和 TCP 等传输方式可用
+      # 支持的传输方式包括 tcp、ws、grpc、quic、httpupgrade、splithttp/xhttp，具体以面板下发的节点配置为准。
+      AutoSpeedLimitConfig:
+        Limit: 0 # 自动限速触发阈值，单位：Mbps；0 表示关闭自动限速
+        WarnTimes: 0 # 连续超速多少次后开始限速；0 表示首次超速立即限速
+        LimitSpeed: 0 # 被限速后的速度，单位：Mbps
+        LimitDuration: 0 # 限速持续时间，单位：分钟
+      GlobalDeviceLimitConfig:
+        Enable: false # 是否启用全局设备/IP 限制；多节点共享限制时需要 Redis
+        RedisAddr: 127.0.0.1:6379 # Redis 服务器地址
+        RedisPassword: YOUR PASSWORD # Redis 密码
+        RedisDB: 0 # Redis 数据库编号
+        Timeout: 5 # Redis 请求超时时间，单位：秒
+        Expiry: 60 # 在线设备记录过期时间，单位：秒
+      EnableFallback: false # 是否启用回落功能，仅 Trojan 和 Vless 支持
+      FallBackConfigs:  # 回落配置，支持配置多个回落目标
+        -
+          SNI: # TLS SNI 域名，留空表示不限制
+          Alpn: # ALPN，留空表示不限制
+          Path: # HTTP 路径，留空表示不限制
+          Dest: 80 # 回落目标地址或端口，必填；例如 80 或 127.0.0.1:8080
+          ProxyProtocolVer: 0 # 向回落目标发送的 PROXY protocol 版本；0 表示关闭
+      CertConfig:
+        CertMode: dns # 证书获取方式，可选：none、file、http、tls、dns；none 会强制关闭 TLS 证书配置
+        CertDomain: "node1.test.com" # 申请证书使用的域名
+        CertFile: /etc/XrayR/cert/node1.test.com.cert # CertMode 为 file 时填写证书文件路径
+        KeyFile: /etc/XrayR/cert/node1.test.com.key # CertMode 为 file 时填写私钥文件路径
+        Provider: alidns # DNS 证书服务商，用于 DNS 验证申请证书
+        Email: test@me.com # 申请证书使用的邮箱
+        DNSEnv: # DNS 服务商需要的环境变量
+          ALICLOUD_ACCESS_KEY: YOUR_ALICLOUD_ACCESS_KEY
+          ALICLOUD_SECRET_KEY: YOUR_ALICLOUD_SECRET_KEY
+      EnableREALITY: false # 是否为 VLESS/TCP 启用 Reality；启用后该入站不再使用 CertConfig 证书配置
+      DisableLocalREALITYConfig: false # 是否禁用本地 Reality 配置；false 使用下方 REALITYConfigs，true 优先使用面板下发配置
+      REALITYConfigs:
+        Show: false # 是否显示 Reality 调试信息，普通用户保持 false 即可
+        Dest: www.cloudflare.com:443 # Reality 伪装目标，通常填写一个真实可访问的 TLS 网站和端口
+        ProxyProtocolVer: 0 # 向伪装目标发送的 PROXY protocol 版本；0 表示关闭
+        ServerNames:
+          - www.cloudflare.com # Reality SNI 域名，客户端 serverName 需要与这里匹配
+        PrivateKey: YOUR_PRIVATE_KEY # Reality 服务端私钥，使用 xray x25519 生成
+        MinClientVer: # 允许的最低客户端版本，留空表示不限制
+        MaxClientVer: # 允许的最高客户端版本，留空表示不限制
+        MaxTimeDiff: 0 # 客户端和服务端允许的最大时间差，单位：毫秒；0 表示不限制
+        ShortIds:
+          - "" # Reality shortId，客户端 shortId 需要与这里匹配；可留空或填写十六进制字符串
+  # VLESS + TCP + REALITY + Vision 最小配置示例：
+  # -
+  #   PanelType: "V2RaySocks" # 面板类型
+  #   ApiConfig:
+  #     ApiHost: "https://your-panel.example.com" # 面板地址
+  #     ApiKey: "YOUR_API_KEY" # 面板通信密钥
+  #     NodeID: 1 # 面板里的节点 ID
+  #     NodeType: Vless # 节点协议类型
+  #     Timeout: 30 # 请求面板接口的超时时间，单位：秒
+  #     EnableVless: true # 启用 VLESS
+  #     VlessFlow: xtls-rprx-vision # Reality Vision 使用的 flow
+  #   ControllerConfig:
+  #     ListenIP: 0.0.0.0 # 入站监听 IP
+  #     UpdatePeriodic: 60 # 同步面板信息的周期，单位：秒
+  #     TrafficReportConfig:
+  #       Enable: true # 启用流量上报
+  #       ActiveReportInterval: 300 # 每 300 秒批量上报一次增量流量
+  #       ActiveTimeout: 600 # 连续 600 秒没有新增流量后停止活跃状态
+  #       MinReportBytes: 16777216 # 累计至少 16MB 后再上报，避免高频小流量上报
+  #     RealityTrafficStats: true # 是否启用 Reality 用户流量统计；速度优先可设为 false
+  #     DisableGetRule: true # 是否禁用从面板获取审计规则
+  #     CertConfig:
+  #       CertMode: none # Reality 节点不需要本地 TLS 证书
+  #     EnableREALITY: true # 启用 Reality
+  #     DisableLocalREALITYConfig: false # 使用本地 REALITYConfigs
+  #     REALITYConfigs:
+  #       Show: false # 普通用户保持 false
+  #       Dest: www.cloudflare.com:443 # Reality 伪装目标
+  #       ProxyProtocolVer: 0 # 关闭 PROXY protocol
+  #       ServerNames:
+  #         - www.cloudflare.com # Reality SNI 域名
+  #       PrivateKey: YOUR_X25519_PRIVATE_KEY # Reality 服务端私钥
+  #       MinClientVer: # 允许的最低客户端版本，留空表示不限制
+  #       MaxClientVer: # 允许的最高客户端版本，留空表示不限制
+  #       MaxTimeDiff: 0 # 允许的最大时间差，0 表示不限制
+  #       ShortIds:
+  #         - "0123456789abcdef" # Reality shortId，客户端需要填写相同值
+  # -
+  #   PanelType: "NewV2board" # 面板类型，可选：SSpanel、V2board、NewV2board、PMpanel、Proxypanel、V2RaySocks
+  #   ApiConfig:
+  #     ApiHost: "http://127.0.0.1:668" # 面板地址
+  #     ApiKey: "YOUR_API_KEY" # 面板通信密钥
+  #     NodeID: 4 # 面板里的节点 ID
+  #     NodeType: Shadowsocks # 节点协议类型，可选：V2ray、Shadowsocks、Trojan
+  #     Timeout: 30 # 请求面板接口的超时时间，单位：秒
+  #     EnableVless: false # 当 NodeType 为 V2ray 时，是否启用 VLESS
+  #     EnableXTLS: false # 是否启用 XTLS
+  #     SpeedLimit: 0 # 本地限速，单位：Mbps；0 表示不限制，本地设置会覆盖面板下发值
+  #     DeviceLimit: 0 # 本地设备/IP 数限制；0 表示不限制，本地设置会覆盖面板下发值
+  #   ControllerConfig:
+  #     ListenIP: 0.0.0.0 # 入站监听 IP
+  #     UpdatePeriodic: 10 # 同步面板信息的周期，单位：秒
+  #     TrafficReportConfig:
+  #       Enable: true # 启用流量上报
+  #       ActiveReportInterval: 300 # 每 300 秒批量上报一次增量流量
+  #       ActiveTimeout: 600 # 连续 600 秒没有新增流量后停止活跃状态
+  #       MinReportBytes: 16777216 # 累计至少 16MB 后再上报，避免高频小流量上报
+  #     RealityTrafficStats: true # 非 Reality 节点通常无需修改，Reality 速度优先时可设为 false
+  #     EnableDNS: false # 是否启用自定义 DNS 配置
+  #     CertConfig:
+  #       CertMode: dns # 证书获取方式，可选：none、file、http、dns
+  #       CertDomain: "node1.test.com" # 申请证书使用的域名
+  #       CertFile: /etc/XrayR/cert/node1.test.com.cert # CertMode 为 file 时填写证书文件路径
+  #       KeyFile: /etc/XrayR/cert/node1.test.com.pem # CertMode 为 file 时填写私钥文件路径
+  #       Provider: alidns # DNS 证书服务商
+  #       Email: test@me.com # 申请证书使用的邮箱
+  #       DNSEnv: # DNS 服务商需要的环境变量
+  #         ALICLOUD_ACCESS_KEY: YOUR_ALICLOUD_ACCESS_KEY
+  #         ALICLOUD_SECRET_KEY: YOUR_ALICLOUD_SECRET_KEY
